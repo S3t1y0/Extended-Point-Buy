@@ -1,0 +1,320 @@
+<?php
+// Aplikasi Kalkulator Point Buy - Sistem Heroik & Rentan
+// Didesain minimalis dan newbie friendly.
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Point Buy D&D 5e</title>
+    <style>
+        :root {
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --primary-bg: #eff6ff;
+            --primary-text: #1d4ed8;
+            --border-color: #e5e7eb;
+            --btn-bg: #f3f4f6;
+            --btn-hover: #e5e7eb;
+            --error-text: #ef4444;
+            --error-hover: #dc2626;
+            --rules-bg: #f8fafc;
+        }
+
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            max-width: 500px; 
+            margin: 40px auto; 
+            padding: 20px; 
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+        }
+
+        h1 { 
+            text-align: center; 
+            font-size: 1.5rem; 
+            margin: 0 0 5px 0; 
+        }
+
+        p.subtitle { 
+            text-align: center; 
+            color: var(--text-muted); 
+            margin-bottom: 25px; 
+            font-size: 0.9rem; 
+        }
+
+        .points-container { 
+            text-align: center; 
+            background: var(--primary-bg); 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-bottom: 25px; 
+        }
+
+        .points-container h2 { 
+            margin: 0; 
+            color: var(--primary-text); 
+            font-size: 2.5rem; 
+        }
+
+        .stat-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 12px 0; 
+            border-bottom: 1px solid var(--border-color); 
+        }
+
+        .stat-row:last-child { 
+            border-bottom: none; 
+        }
+
+        .stat-name { 
+            font-weight: 600; 
+            width: 50px; 
+            font-size: 1.1rem;
+        }
+
+        .controls { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+
+        .btn-control { 
+            background: var(--btn-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            width: 36px; 
+            height: 36px; 
+            font-size: 1.2rem; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: all 0.2s; 
+            color: var(--text-main);
+        }
+
+        .btn-control:hover:not(:disabled) { 
+            background: var(--btn-hover); 
+        }
+
+        .btn-control:disabled { 
+            opacity: 0.4; 
+            cursor: not-allowed; 
+        }
+
+        .stat-value { 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            width: 30px; 
+            text-align: center; 
+        }
+
+        .stat-cost { 
+            width: 60px; 
+            text-align: right; 
+            color: var(--text-muted); 
+            font-size: 0.85rem; 
+            background: var(--bg-color);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        #warning { 
+            color: var(--error-text); 
+            text-align: center; 
+            margin-top: 15px; 
+            font-size: 0.9rem; 
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        .btn-reset {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background-color: var(--error-text);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-reset:hover {
+            background-color: var(--error-hover);
+        }
+
+        .rules-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--rules-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .rules-container h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .rules-list {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .rules-list li {
+            margin-bottom: 6px;
+        }
+        
+        .rules-list strong {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Kalkulator Point Buy</h1>
+    <p class="subtitle">Expended Point Buy (Table Rules)</p>
+
+    <div class="points-container">
+        <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">SISA POIN</div>
+        <h2 id="points-remaining">30</h2>
+    </div>
+
+    <div id="stats-container">
+        </div>
+    
+    <div id="warning"></div>
+
+    <button class="btn-reset" onclick="resetStats()">Reset Poin</button>
+
+    <div class="rules-container">
+        <h3>Panduan Alokasi</h3>
+        <ul class="rules-list">
+            <li><strong>Total Poin:</strong> Anda memiliki tepat <strong>30 poin</strong> untuk didistribusikan.</li>
+            <li><strong>Batas Atribut:</strong> Skor atribut sebelum bonus rasial/background tidak boleh lebih rendah dari <strong>6</strong> atau lebih tinggi dari <strong>16</strong>.</li>
+            <li><strong>Batas Kelemahan:</strong> Anda dapat menurunkan skor di bawah 8 untuk mendapat poin ekstra, namun maksimal hanya <strong>1 atribut</strong> yang boleh berada di bawah 8.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Konfigurasi sistem kustom
+    const pointCosts = { 6: -2, 7: -1, 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9, 16: 12 };
+    const MAX_POINTS = 30;
+    
+    const stats = {
+        str: { name: 'STR', value: 8 },
+        dex: { name: 'DEX', value: 8 },
+        con: { name: 'CON', value: 8 },
+        int: { name: 'INT', value: 8 },
+        wis: { name: 'WIS', value: 8 },
+        cha: { name: 'CHA', value: 8 }
+    };
+
+    function calculateTotalCost() {
+        let total = 0;
+        for (let key in stats) {
+            total += pointCosts[stats[key].value];
+        }
+        return total;
+    }
+
+    function countFlaws() {
+        let flaws = 0;
+        for (let key in stats) {
+            if (stats[key].value < 8) flaws++;
+        }
+        return flaws;
+    }
+
+    function updateUI() {
+        const container = document.getElementById('stats-container');
+        container.innerHTML = ''; 
+        
+        const currentCost = calculateTotalCost();
+        const remaining = MAX_POINTS - currentCost;
+        
+        document.getElementById('points-remaining').innerText = remaining;
+
+        const currentFlaws = countFlaws();
+        let warningText = "";
+
+        for (let key in stats) {
+            const stat = stats[key];
+            
+            const nextValueCost = stat.value < 16 ? pointCosts[stat.value + 1] : null;
+            const costDifferenceUp = nextValueCost !== null ? (nextValueCost - pointCosts[stat.value]) : 0;
+            const canIncrease = stat.value < 16 && (remaining >= costDifferenceUp);
+
+            let canDecrease = stat.value > 6;
+            if (stat.value === 8 && currentFlaws >= 1) {
+                canDecrease = false; 
+            }
+
+            const row = document.createElement('div');
+            row.className = 'stat-row';
+            row.innerHTML = `
+                <div class="stat-name">${stat.name}</div>
+                <div class="controls">
+                    <button class="btn-control" onclick="changeStat('${key}', -1)" ${!canDecrease ? 'disabled' : ''}>-</button>
+                    <div class="stat-value">${stat.value}</div>
+                    <button class="btn-control" onclick="changeStat('${key}', 1)" ${!canIncrease ? 'disabled' : ''}>+</button>
+                </div>
+                <div class="stat-cost">${pointCosts[stat.value] > 0 ? '+' : ''}${pointCosts[stat.value]} pts</div>
+            `;
+            container.appendChild(row);
+        }
+
+        if (currentFlaws >= 1) {
+            warningText = "Batas kelemahan tercapai (maks. 1 skor di bawah 8).";
+        } else if (remaining === 0) {
+            warningText = "Semua poin telah dialokasikan dengan tepat.";
+            document.getElementById('warning').style.color = "#10b981"; 
+        } else {
+            document.getElementById('warning').style.color = "var(--error-text)";
+        }
+        
+        document.getElementById('warning').innerText = warningText;
+    }
+
+    function changeStat(key, delta) {
+        stats[key].value += delta;
+        updateUI(); 
+    }
+
+    function resetStats() {
+        for (let key in stats) {
+            stats[key].value = 8;
+        }
+        updateUI();
+    }
+
+    updateUI();
+</script>
+</body>
+</html>
